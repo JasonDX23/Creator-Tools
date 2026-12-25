@@ -11,6 +11,7 @@ from .transcribe import router as transcribe_router
 from .feedback import router as feedback_router
 from .qr_gen import router as qr_router
 from .convert import router as convert_router
+from .caption_writer import router as caption_writer_router
 
 app = FastAPI(
     title='Creator Tools',
@@ -43,3 +44,4 @@ app.include_router(transcribe_router, prefix="/api")
 app.include_router(feedback_router, prefix="/api")
 app.include_router(qr_router, prefix="/api")
 app.include_router(convert_router, prefix="/api")
+app.include_router(caption_writer_router, prefix="/api")

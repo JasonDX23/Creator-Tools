@@ -26,6 +26,22 @@ const MODULES = [
     disabled: false,
   },
   {
+    key: 'photos',
+    title: 'Batch Photo Resize',
+    meta: 'Resize and compress photos together',
+    icon: '📷',
+    tabColor: '#FF3D6E',
+    disabled: false,
+  },
+  {
+    key: 'caption-writer',
+    title: 'Caption Writer',
+    meta: 'Write new post captions in your voice',
+    icon: '✍️',
+    tabColor: '#7B5CFF',
+    disabled: false,
+  },
+  {
     key: 'feedback',
     title: 'Feedback & Ideas',
     meta: 'Submit feature requests & ideas',

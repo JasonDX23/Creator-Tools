@@ -4,9 +4,11 @@ import QrGenerator from './pages/QrGenerator'
 import AutoCaptions from './pages/AutoCaptions'
 import Feedback from './pages/Feedback'
 import VideoConverter from './pages/VideoConverter'
+import PhotoBatch from './pages/PhotoBatch'
+import CaptionWriter from './pages/CaptionWriter'
 
 export default function App() {
-  const [screen, setScreen] = useState('home')
+  const [screen, setScreen] = useState(() => window.location.pathname.slice(1) || 'home')
 
   // Support phone hardware back button
   useEffect(() => {
@@ -32,9 +34,12 @@ export default function App() {
   }
 
   const goBackHome = () => {
-    window.history.back()
+    if (window.history.state?.screen) window.history.back()
+    else navigateTo('home')
   }
 
+  if (screen === 'photos') return <PhotoBatch onBack={goBackHome} />
+  if (screen === 'caption-writer') return <CaptionWriter onBack={goBackHome} />
   if (screen === 'qr') return <QrGenerator onBack={goBackHome} />
   if (screen === 'captions') return <AutoCaptions onBack={goBackHome} />
   if (screen === 'feedback') return <Feedback onBack={goBackHome} />
