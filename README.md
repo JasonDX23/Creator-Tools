@@ -22,12 +22,12 @@ npm run dev
 
 ## Configure the caption writer
 
-Set `OPENAI_API_KEY` and a strong, randomly generated `CAPTION_ACCESS_CODE` on
+Set `GEMINI_API_KEY` and a strong, randomly generated `CAPTION_ACCESS_CODE` on
 the backend. The Render blueprint declares these as manually supplied values.
 Share the access code with the people who should be able to generate captions.
-Set `CAPTION_MODEL` to change the default model, `gpt-4o-mini`.
+Set `CAPTION_MODEL` to another Gemini model that supports minimal thinking to change the default model, `gemini-3.1-flash-lite`.
 
 The browser saves writing samples locally and sends them with the new post
-brief for each generation. The OpenAI key stays on the backend. Photo and video
+brief for each generation. The Google Gemini key stays on the backend. Photo and video
 files are processed in the browser. The video engine loads when conversion
 starts, and demanding encodes can still be limited by mobile browser memory.

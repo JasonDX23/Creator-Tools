@@ -81,7 +81,7 @@ export default function CaptionWriter({ onBack }) {
           <textarea className={field} rows="4" required minLength="10" maxLength="6000" value={examples}
             placeholder="Paste a few lines from your best-performing posts." onChange={(event) => setExamples(event.target.value)} />
         </label>
-        <p className="mb-3 text-sm">Samples are saved in this browser and sent to OpenAI when you generate a caption.</p>
+        <p className="mb-3 text-sm">Samples are saved in this browser and sent to Google Gemini when you generate a caption.</p>
         <div className="flex flex-wrap gap-3">
           <button type="button" className={action} disabled={examples.trim().length < 10} onClick={() => saveExamples(examples.trim())}>Save samples</button>
           <button type="button" className={action} onClick={() => { setExamples(''); saveExamples('') }}>Clear samples</button>
