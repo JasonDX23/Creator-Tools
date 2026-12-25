@@ -96,9 +96,9 @@ export default function CaptionWriter({ onBack }) {
           <input className={field} type="password" required value={access} onChange={(event) => setAccess(event.target.value)} />
         </label>
       </fieldset>
-      <button className={action + ' w-full'} disabled={busy}>{busy ? 'Writing…' : 'Write caption'}</button>
+      <button className={action + ' w-full'} disabled={busy}>{busy ? 'Writingâ€¦' : 'Write caption'}</button>
     </form>
-    <p role="status" className="mt-4 text-sm">{notice}</p>
+    <p role="status" className="mt-4 text-sm">{busy ? "Waiting for Gemini. This can take about a minute." : notice}</p>
     {caption && <section className={panel + ' mt-4'}>
       <p className="mb-4 whitespace-pre-wrap break-words">{caption}</p>
       <button type="button" className={action} onClick={copy}>Copy caption</button>

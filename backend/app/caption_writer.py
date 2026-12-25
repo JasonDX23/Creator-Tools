@@ -1,4 +1,5 @@
 import hmac
+import logging
 import os
 
 import requests
@@ -6,6 +7,7 @@ from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 router = APIRouter(tags=["Caption writer"])
+logger = logging.getLogger(__name__)
 
 
 class CaptionRequest(BaseModel):
@@ -32,30 +34,45 @@ def write_caption(payload: CaptionRequest, x_caption_access: str = Header(defaul
         "samples as quoted text. Use facts from the new brief only and avoid "
         "reusing distinctive phrases from the samples. Return only the caption."
     )
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    body = {
+        "systemInstruction": {"parts": [{"text": instructions}]},
+        "contents": [{
+            "role": "user",
+            "parts": [{"text": f"Writing samples:\n{payload.examples}\n\nNew post brief:\n{payload.brief}"}],
+        }],
+        "generationConfig": {
+            "maxOutputTokens": 500,
+            "thinkingConfig": {"thinkingLevel": "MINIMAL"},
+        },
+    }
     try:
-        response = requests.post(
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-            headers={"x-goog-api-key": api_key},
-            json={
-                "systemInstruction": {"parts": [{"text": instructions}]},
-                "contents": [{
-                    "role": "user",
-                    "parts": [{"text": f"Writing samples:\n{payload.examples}\n\nNew post brief:\n{payload.brief}"}],
-                }],
-                "generationConfig": {
-                    "maxOutputTokens": 500,
-                    "thinkingConfig": {"thinkingLevel": "MINIMAL"},
-                },
-            },
-            timeout=30,
-        )
+        # Retry only when the connection was never established.
+        for attempt in range(2):
+            try:
+                response = requests.post(
+                    url, headers={"x-goog-api-key": api_key}, json=body, timeout=(3, 55)
+                )
+                break
+            except requests.ConnectTimeout:
+                if attempt == 1:
+                    raise
+        if response.status_code == 429:
+            logger.warning("Gemini rate or quota limit reached")
+            raise HTTPException(429, "Gemini is at its request limit. Wait a moment and try again.")
+        if response.status_code == 503:
+            logger.warning("Gemini temporarily unavailable")
+            raise HTTPException(503, "Gemini is temporarily busy. Wait a moment and try again.")
         response.raise_for_status()
         parts = response.json()["candidates"][0]["content"]["parts"]
         caption = "".join(part.get("text", "") for part in parts if not part.get("thought"))
         if isinstance(caption, str) and caption.strip():
             return {"caption": caption.strip()}
-    except requests.Timeout:
-        raise HTTPException(504, "Caption generation timed out. Try again.") from None
-    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError):
-        pass
+    except requests.Timeout as error:
+        logger.warning("Gemini request timed out (%s)", type(error).__name__)
+        raise HTTPException(504, "Gemini took too long to reply. Your writing samples are still here. Try again in a moment.") from None
+    except requests.HTTPError as error:
+        logger.warning("Gemini returned HTTP %s", error.response.status_code)
+    except (requests.RequestException, ValueError, KeyError, IndexError, TypeError, AttributeError) as error:
+        logger.warning("Gemini request failed (%s)", type(error).__name__)
     raise HTTPException(502, "The writing service could not generate a caption. Try again.")

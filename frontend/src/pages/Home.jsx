@@ -27,8 +27,8 @@ const MODULES = [
   },
   {
     key: 'photos',
-    title: 'Batch Photo Resize',
-    meta: 'Resize and compress photos together',
+    title: 'Compress Photos',
+    meta: 'Make several photos smaller at once',
     icon: '📷',
     tabColor: '#FF3D6E',
     disabled: false,
