@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import ToolPage, { action, field, panel } from './ToolPage'
 
-export default function BatchMedia({ title, onBack, accept, description, settings, openProcessor, downloadBatch }) {
+export default function BatchMedia({ title, onBack, accept, description, settings, openProcessor, downloadBatch, labels = {} }) {
   const [jobs, setJobs] = useState([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -41,7 +41,7 @@ export default function BatchMedia({ title, onBack, accept, description, setting
         const update = (result) => {
           if (!signal.aborted) setJobs((current) => current.map((item) => item.file === job.file ? { file: job.file, ...result } : item))
         }
-        update({ status: 'Processing…' })
+        update({ status: 'ProcessingÃ¢â‚¬Â¦' })
         try {
           const result = await processor.process(job.file, (progress) => update({ status: progress }))
           if (signal.aborted) break
@@ -72,19 +72,19 @@ export default function BatchMedia({ title, onBack, accept, description, setting
     <ToolPage title={title} onBack={onBack}>
       <form onSubmit={start} className="space-y-4">
         <div className={panel}>
-          <label className="block font-bold">Choose files
+          <label className="block font-bold">{labels.choose || 'Choose files'}
             <input multiple type="file" accept={accept} onChange={pick} disabled={busy} className={field} />
           </label>
           <p className="mt-2 text-sm">{description}</p>
         </div>
         <fieldset disabled={busy} className={panel} onChange={resetResults}>{settings}</fieldset>
         <button className={action + ' w-full'} disabled={busy || jobs.length === ready.length}>
-          {busy ? 'Processing batch…' : jobs.some((job) => job.error) ? 'Retry failed files' : 'Process files'}
+          {busy ? (labels.working || 'Processing batch…') : jobs.some((job) => job.error) ? 'Retry failed files' : (labels.start || 'Process files')}
         </button>
       </form>
       <p role="status" className="mt-4 text-sm">{notice || (jobs.length > 0 ? ready.length + ' of ' + jobs.length + ' ready' : '')}</p>
       {downloadBatch && ready.length > 1 && !busy && (
-        <button className={action + ' my-3'} onClick={() => downloadBatch(ready).catch((error) => setNotice(error.message))}>Download ready files as ZIP</button>
+        <button className={action + ' my-3'} onClick={() => downloadBatch(ready).catch((error) => setNotice(error.message))}>{labels.downloadAll || 'Download ready files as ZIP'}</button>
       )}
       <ul className="mt-3 space-y-3">
         {jobs.map((job, index) => (

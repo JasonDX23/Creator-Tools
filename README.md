@@ -1,6 +1,6 @@
 # Creator Tools
 
-The React frontend includes batch photo resizing, video conversion, and a
+The React frontend includes batch photo compression, video conversion, and a
 social caption writer alongside the existing tools.
 
 ## Run locally
